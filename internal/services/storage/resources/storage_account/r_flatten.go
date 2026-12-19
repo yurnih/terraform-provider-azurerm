@@ -177,6 +177,7 @@ func resourceStorageAccountFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 				}
 			}
 		}
+		d.Set("encryption_services", flattenAccountEncryptionServices(d.Get("encryption_services").(*pluginsdk.Set).List(), props.Encryption))
 		d.Set("infrastructure_encryption_enabled", infrastructureEncryption)
 		d.Set("queue_encryption_key_type", queueEncryptionKeyType)
 		d.Set("table_encryption_key_type", tableEncryptionKeyType)
@@ -636,4 +637,29 @@ func flattenEdgeZone(input *edgezones.Model) string {
 		output = edgezones.Normalize(input.Name)
 	}
 	return output
+}
+
+// flattenAccountEncryptionServices only returns configured services the API does not report as disabled, since
+// the API also returns services that were never specified.
+func flattenAccountEncryptionServices(configured []any, encryption *storageaccounts.Encryption) []string {
+	result := make([]string, 0)
+	if encryption == nil || encryption.Services == nil {
+		return result
+	}
+
+	services := map[string]*storageaccounts.EncryptionService{
+		"blob":  encryption.Services.Blob,
+		"file":  encryption.Services.File,
+		"queue": encryption.Services.Queue,
+		"table": encryption.Services.Table,
+	}
+
+	for _, raw := range configured {
+		name := raw.(string)
+		if service, ok := services[name]; ok && (service == nil || service.Enabled == nil || *service.Enabled) {
+			result = append(result, name)
+		}
+	}
+
+	return result
 }

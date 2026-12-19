@@ -1255,6 +1255,22 @@ func TestAccStorageAccount_infrastructureEncryptionStorageV2_Enabled(t *testing.
 	})
 }
 
+func TestAccStorageAccount_encryptionServices(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_storage_account", "test")
+	r := StorageAccountResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.encryptionServices(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("encryption_services.#").HasValue("4"),
+			),
+		},
+		data.ImportStep("encryption_services"),
+	})
+}
+
 func TestAccStorageAccount_infrastructureEncryptionStorageV2_Disabled(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_storage_account", "test")
 	r := StorageAccountResource{}
@@ -3706,6 +3722,29 @@ resource "azurerm_storage_account" "test" {
   account_tier                      = "Standard"
   account_replication_type          = "LRS"
   infrastructure_encryption_enabled = true
+}
+`, data.RandomInteger, data.Locations.Primary, data.RandomString)
+}
+
+func (r StorageAccountResource) encryptionServices(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-storage-%d"
+  location = "%s"
+}
+
+resource "azurerm_storage_account" "test" {
+  name                = "unlikely23exst2acct%s"
+  resource_group_name = azurerm_resource_group.test.name
+
+  location                 = azurerm_resource_group.test.location
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+  encryption_services      = ["blob", "file", "queue", "table"]
 }
 `, data.RandomInteger, data.Locations.Primary, data.RandomString)
 }

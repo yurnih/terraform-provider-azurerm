@@ -174,6 +174,8 @@ The following arguments are supported:
 
 ~> **Note:** `queue_encryption_key_type` and `table_encryption_key_type` cannot be set to `Account` when `account_kind` is set `Storage`
 
+* `encryption_services` - (Optional) A set of storage services to explicitly mark as encrypted when the account is created, equivalent to `--encryption-services` in the Azure CLI. Possible values are `blob`, `file`, `queue` and `table`. Changing this forces a new resource to be created.
+
 * `infrastructure_encryption_enabled` - (Optional) Is infrastructure encryption enabled? Changing this forces a new resource to be created. Defaults to `false`.
 
 -> **Note:** This can only be `true` when `account_kind` is `StorageV2` or when `account_tier` is `Premium` *and* `account_kind` is one of `BlockBlobStorage` or `FileStorage`.

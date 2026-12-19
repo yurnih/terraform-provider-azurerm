@@ -525,3 +525,39 @@ func expandEdgeZone(input string) *edgezones.Model {
 		Name: normalized,
 	}
 }
+
+func possibleEncryptionServices() []string {
+	return []string{"blob", "file", "queue", "table"}
+}
+
+// expandAccountEncryptionServices marks each listed service as enabled, preserving any key type already set.
+func expandAccountEncryptionServices(input []any, encryption *storageaccounts.Encryption) {
+	if encryption == nil || len(input) == 0 {
+		return
+	}
+
+	if encryption.Services == nil {
+		encryption.Services = &storageaccounts.EncryptionServices{}
+	}
+
+	for _, raw := range input {
+		var service **storageaccounts.EncryptionService
+		switch raw.(string) {
+		case "blob":
+			service = &encryption.Services.Blob
+		case "file":
+			service = &encryption.Services.File
+		case "queue":
+			service = &encryption.Services.Queue
+		case "table":
+			service = &encryption.Services.Table
+		default:
+			continue
+		}
+
+		if *service == nil {
+			*service = &storageaccounts.EncryptionService{}
+		}
+		(*service).Enabled = pointer.To(true)
+	}
+}

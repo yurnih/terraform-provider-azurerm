@@ -199,6 +199,8 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("expanding `customer_managed_key`: %+v", err)
 	}
 
+	expandAccountEncryptionServices(d.Get("encryption_services").(*pluginsdk.Set).List(), encryption)
+
 	infrastructureEncryption := d.Get("infrastructure_encryption_enabled").(bool)
 
 	if infrastructureEncryption {

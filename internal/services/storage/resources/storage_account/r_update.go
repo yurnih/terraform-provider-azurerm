@@ -131,6 +131,8 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 			return fmt.Errorf("expanding `customer_managed_key`: %+v", err)
 		}
 
+		expandAccountEncryptionServices(d.Get("encryption_services").(*pluginsdk.Set).List(), encryption)
+
 		// When updating CMK the existing value for `RequireInfrastructureEncryption` gets overwritten which results in
 		// an error from the API so we set this back into encryption after it's been overwritten by this update
 		existingEnc := existing.Model.Properties.Encryption

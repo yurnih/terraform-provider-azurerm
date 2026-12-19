@@ -664,6 +664,18 @@ func storageAccountSchema() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.StringInSlice(storageaccounts.PossibleValuesForKeyType(), false),
 		},
 
+		"encryption_services": {
+			Description: "The storage services that are explicitly marked as encrypted at creation.",
+			Type:        pluginsdk.TypeSet,
+			Optional:    true,
+			ForceNew:    true,
+			MinItems:    1,
+			Elem: &pluginsdk.Schema{
+				Type:         pluginsdk.TypeString,
+				ValidateFunc: validation.StringInSlice(possibleEncryptionServices(), false),
+			},
+		},
+
 		"infrastructure_encryption_enabled": {
 			Description: "Whether infrastructure encryption is enabled.",
 			Type:        pluginsdk.TypeBool,
